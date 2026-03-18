@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, spacing, borderRadius, shadows } from '../theme';
 
@@ -28,15 +28,13 @@ export default function PDFCard({ pdf, onPress, onDelete }) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
       {onDelete && (
-        <TouchableOpacity
+        <Pressable
           style={styles.deleteBtn}
-          onPress={(e) => {
-            e.stopPropagation();
-            onDelete(pdf.id);
-          }}
+          onPress={() => onDelete(pdf.id)}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Ionicons name="trash-outline" size={16} color={colors.textTertiary} />
-        </TouchableOpacity>
+        </Pressable>
       )}
 
       <View style={styles.iconContainer}>
@@ -88,7 +86,9 @@ const styles = StyleSheet.create({
     top: spacing.sm,
     right: spacing.sm,
     padding: spacing.xs,
-    zIndex: 1,
+    zIndex: 10,
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.sm,
   },
   iconContainer: {
     width: 44,

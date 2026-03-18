@@ -30,23 +30,28 @@ app.get("/api/health", (req, res) => {
   res.json({ status: "ok", message: "Study Assistant API is running" });
 });
 
-// Test Gemini API connectivity
-app.get("/api/test-gemini", async (req, res) => {
+// Test Grok API connectivity
+app.get("/api/test-grok", async (req, res) => {
   try {
-    const { GoogleGenerativeAI } = require("@google/generative-ai");
-    const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
-    const result = await model.generateContent("Say hello in one word.");
-    const text = result.response.text();
-    res.json({ status: "ok", response: text, apiKeyPrefix: process.env.GEMINI_API_KEY?.substring(0, 10) + "..." });
+    const { OpenAI } = require("openai");
+    const client = new OpenAI({
+      apiKey: process.env.XAI_API_KEY,
+      baseURL: "https://api.x.ai/v1",
+    });
+    const completion = await client.chat.completions.create({
+      model: "grok-3-mini",
+      messages: [{ role: "user", content: "Say hello in one word." }],
+    });
+    const text = completion.choices[0].message.content;
+    res.json({ status: "ok", response: text, apiKeyPrefix: process.env.XAI_API_KEY?.substring(0, 10) + "..." });
   } catch (error) {
-    console.error("Gemini Test Error:", error);
+    console.error("Grok Test Error:", error);
     res.status(500).json({
       status: "error",
       errorName: error.constructor?.name,
       message: error.message,
-      apiKeyPrefix: process.env.GEMINI_API_KEY?.substring(0, 10) + "...",
-      apiKeyLength: process.env.GEMINI_API_KEY?.length,
+      apiKeyPrefix: process.env.XAI_API_KEY?.substring(0, 10) + "...",
+      apiKeyLength: process.env.XAI_API_KEY?.length,
     });
   }
 });

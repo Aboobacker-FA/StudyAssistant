@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../config/firebase');
-const { chatWithContext, generateSummary, explainConcept } = require('../services/gemini');
+const { chatWithContext, generateSummary, explainConcept } = require('../services/grok');
 
 // POST /api/chat — Send a message and get AI response
 router.post('/', async (req, res) => {

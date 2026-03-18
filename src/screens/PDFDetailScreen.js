@@ -234,7 +234,7 @@ export default function PDFDetailScreen({ route, navigation }) {
               </View>
               <View>
                 <Text style={styles.aiTitle}>AI Assistant</Text>
-                <Text style={styles.aiSubtitle}>Powered by Google Gemini</Text>
+                <Text style={styles.aiSubtitle}>Powered by xAI Grok</Text>
               </View>
             </View>
 

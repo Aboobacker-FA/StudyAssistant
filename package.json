@@ -30,5 +30,8 @@
     "react-native-tab-view": "^4.2.2",
     "react-native-web": "^0.21.0"
   },
+  "overrides": {
+    "jest-worker": "^30.3.0"
+  },
   "private": true
 }

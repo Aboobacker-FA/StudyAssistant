@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../config/firebase');
-const { generateFlashcards } = require('../services/gemini');
+const { generateFlashcards } = require('../services/grok');
 const { v4: uuidv4 } = require('uuid');
 
 // POST /api/flashcards/generate — Generate flashcards from a PDF

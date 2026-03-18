@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { db } = require('../config/firebase');
-const { generateQuiz } = require('../services/gemini');
+const { generateQuiz } = require('../services/grok');
 const { v4: uuidv4 } = require('uuid');
 
 // POST /api/quiz/generate — Generate a quiz from a PDF
