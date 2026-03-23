@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   RefreshControl,
   Alert,
+  Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -43,6 +44,21 @@ export default function LibraryScreen({ navigation }) {
   };
 
   const handleDelete = (pdfId) => {
+    if (Platform.OS === 'web') {
+      const confirmed = window.confirm('Delete Document?\nThis will also delete all flashcards, quizzes, and chat history for this document. Continue?');
+      if (confirmed) {
+        (async () => {
+          try {
+            await deletePDF(pdfId);
+            dispatch({ type: 'REMOVE_PDF', payload: pdfId });
+          } catch (error) {
+            window.alert('Failed to delete document');
+          }
+        })();
+      }
+      return;
+    }
+
     Alert.alert('Delete Document', 'This will also delete all flashcards, quizzes, and chat history for this document. Continue?', [
       { text: 'Cancel', style: 'cancel' },
       {

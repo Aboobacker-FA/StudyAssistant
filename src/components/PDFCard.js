@@ -26,47 +26,53 @@ export default function PDFCard({ pdf, onPress, onDelete }) {
   };
 
   return (
-    <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
+    <View style={styles.card}>
+      <TouchableOpacity
+        style={styles.cardContent}
+        onPress={onPress}
+        activeOpacity={0.7}
+      >
+        <View style={styles.iconContainer}>
+          <Ionicons name="document-text" size={28} color={colors.textOnPrimary} />
+        </View>
+
+        <Text style={styles.title} numberOfLines={2}>
+          {pdf.filename?.replace('.pdf', '') || 'Untitled'}
+        </Text>
+
+        <Text style={styles.size}>{formatFileSize(pdf.fileSize || 0)}</Text>
+
+        <View style={styles.badges}>
+          <View style={styles.badge}>
+            <Ionicons name="layers-outline" size={12} color={colors.primary} />
+            <Text style={styles.badgeText}>
+              {pdf.flashcardCount || 0} Flashcards
+            </Text>
+          </View>
+          <View style={styles.badge}>
+            <Ionicons name="help-circle-outline" size={12} color={colors.primary} />
+            <Text style={styles.badgeText}>{pdf.quizCount || 0} Quizzes</Text>
+          </View>
+        </View>
+
+        <View style={styles.dateRow}>
+          <Ionicons name="time-outline" size={12} color={colors.textTertiary} />
+          <Text style={styles.dateText}>
+            Uploaded {formatDate(pdf.createdAt)}
+          </Text>
+        </View>
+      </TouchableOpacity>
+
       {onDelete && (
-        <Pressable
+        <TouchableOpacity
           style={styles.deleteBtn}
           onPress={() => onDelete(pdf.id)}
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
         >
           <Ionicons name="trash-outline" size={16} color={colors.textTertiary} />
-        </Pressable>
+        </TouchableOpacity>
       )}
-
-      <View style={styles.iconContainer}>
-        <Ionicons name="document-text" size={28} color={colors.textOnPrimary} />
-      </View>
-
-      <Text style={styles.title} numberOfLines={2}>
-        {pdf.filename?.replace('.pdf', '') || 'Untitled'}
-      </Text>
-
-      <Text style={styles.size}>{formatFileSize(pdf.fileSize || 0)}</Text>
-
-      <View style={styles.badges}>
-        <View style={styles.badge}>
-          <Ionicons name="layers-outline" size={12} color={colors.primary} />
-          <Text style={styles.badgeText}>
-            {pdf.flashcardCount || 0} Flashcards
-          </Text>
-        </View>
-        <View style={styles.badge}>
-          <Ionicons name="help-circle-outline" size={12} color={colors.primary} />
-          <Text style={styles.badgeText}>{pdf.quizCount || 0} Quizzes</Text>
-        </View>
-      </View>
-
-      <View style={styles.dateRow}>
-        <Ionicons name="time-outline" size={12} color={colors.textTertiary} />
-        <Text style={styles.dateText}>
-          Uploaded {formatDate(pdf.createdAt)}
-        </Text>
-      </View>
-    </TouchableOpacity>
+    </View>
   );
 }
 
@@ -74,21 +80,24 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surface,
     borderRadius: borderRadius.lg,
-    padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.border,
     width: '47%',
     marginBottom: spacing.lg,
     ...shadows.sm,
   },
+  cardContent: {
+    padding: spacing.lg,
+  },
   deleteBtn: {
     position: 'absolute',
     top: spacing.sm,
     right: spacing.sm,
-    padding: spacing.xs,
-    zIndex: 10,
+    padding: spacing.md, // Increased padding for bigger hit area
+    zIndex: 99,
+    elevation: 10,       // Crucial for touch routing on Android
     backgroundColor: colors.background,
-    borderRadius: borderRadius.sm,
+    borderRadius: borderRadius.md,
   },
   iconContainer: {
     width: 44,

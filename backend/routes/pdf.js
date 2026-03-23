@@ -135,10 +135,16 @@ router.delete('/:id', async (req, res) => {
 
     const data = doc.data();
 
-    // Delete the file from uploads
-    const filePath = path.join(uploadsDir, data.filepath);
-    if (fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
+    // Delete the file from uploads safely
+    if (data.filepath) {
+      const filePath = path.join(uploadsDir, data.filepath);
+      if (fs.existsSync(filePath)) {
+        try {
+          fs.unlinkSync(filePath);
+        } catch (err) {
+          console.error('Warning: could not delete file from disk, continuing with DB deletion:', err);
+        }
+      }
     }
 
     // Delete related flashcards and quizzes
