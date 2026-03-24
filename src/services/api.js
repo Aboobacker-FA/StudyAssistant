@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { Platform } from 'react-native';
+import { auth } from '../config/firebase';
 
 // Auto-detect the correct backend URL based on platform
 const getBaseUrl = () => {
@@ -16,6 +17,20 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+// Add a request interceptor to attach Firebase ID token
+api.interceptors.request.use(
+  async (config) => {
+    if (auth && auth.currentUser) {
+      const token = await auth.currentUser.getIdToken();
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
 
 // ============ PDF APIs ============
 

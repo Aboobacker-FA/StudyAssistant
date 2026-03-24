@@ -2,9 +2,10 @@ const express = require('express');
 const router = express.Router();
 const { db } = require('../config/firebase');
 const { chatWithContext, generateSummary, explainConcept } = require('../services/grok');
+const { requireAuth } = require('../middleware/auth');
 
 // POST /api/chat — Send a message and get AI response
-router.post('/', async (req, res) => {
+router.post('/', requireAuth, async (req, res) => {
   try {
     const { pdfId, message } = req.body;
 
@@ -14,8 +15,8 @@ router.post('/', async (req, res) => {
 
     // Get PDF text
     const pdfDoc = await db.collection('pdfs').doc(pdfId).get();
-    if (!pdfDoc.exists) {
-      return res.status(404).json({ error: 'PDF not found' });
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(404).json({ error: 'PDF not found or unauthorized' });
     }
 
     const pdfData = pdfDoc.data();
@@ -53,8 +54,14 @@ router.post('/', async (req, res) => {
 });
 
 // GET /api/chat/:pdfId — Get chat history for a PDF
-router.get('/:pdfId', async (req, res) => {
+router.get('/:pdfId', requireAuth, async (req, res) => {
   try {
+    // Verify PDF ownership first
+    const pdfDoc = await db.collection('pdfs').doc(req.params.pdfId).get();
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
     const chatDoc = await db.collection('chats').doc(req.params.pdfId).get();
     if (!chatDoc.exists) {
       return res.json({ messages: [] });
@@ -67,7 +74,7 @@ router.get('/:pdfId', async (req, res) => {
 });
 
 // POST /api/chat/summarize — Generate summary of a PDF
-router.post('/summarize', async (req, res) => {
+router.post('/summarize', requireAuth, async (req, res) => {
   try {
     const { pdfId } = req.body;
     if (!pdfId) {
@@ -75,8 +82,8 @@ router.post('/summarize', async (req, res) => {
     }
 
     const pdfDoc = await db.collection('pdfs').doc(pdfId).get();
-    if (!pdfDoc.exists) {
-      return res.status(404).json({ error: 'PDF not found' });
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(404).json({ error: 'PDF not found or unauthorized' });
     }
 
     const summary = await generateSummary(pdfDoc.data().extractedText);
@@ -88,7 +95,7 @@ router.post('/summarize', async (req, res) => {
 });
 
 // POST /api/chat/explain — Explain a concept from a PDF
-router.post('/explain', async (req, res) => {
+router.post('/explain', requireAuth, async (req, res) => {
   try {
     const { pdfId, concept } = req.body;
     if (!pdfId || !concept) {
@@ -96,8 +103,8 @@ router.post('/explain', async (req, res) => {
     }
 
     const pdfDoc = await db.collection('pdfs').doc(pdfId).get();
-    if (!pdfDoc.exists) {
-      return res.status(404).json({ error: 'PDF not found' });
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(404).json({ error: 'PDF not found or unauthorized' });
     }
 
     const explanation = await explainConcept(pdfDoc.data().extractedText, concept);
@@ -109,8 +116,14 @@ router.post('/explain', async (req, res) => {
 });
 
 // DELETE /api/chat/:pdfId — Clear chat history
-router.delete('/:pdfId', async (req, res) => {
+router.delete('/:pdfId', requireAuth, async (req, res) => {
   try {
+    // Verify PDF ownership first
+    const pdfDoc = await db.collection('pdfs').doc(req.params.pdfId).get();
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
     await db.collection('chats').doc(req.params.pdfId).delete();
     res.json({ message: 'Chat history cleared' });
   } catch (error) {

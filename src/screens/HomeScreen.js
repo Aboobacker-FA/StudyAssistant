@@ -90,12 +90,22 @@ export default function HomeScreen({ navigation }) {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Welcome back! 👋</Text>
+          <Text style={styles.greeting}>Hi, {state.user?.displayName?.split(' ')[0] || 'there'}! 👋</Text>
           <Text style={styles.subtitle}>Ready to study?</Text>
         </View>
-        <View style={styles.avatar}>
-          <Ionicons name="person" size={22} color={colors.primary} />
-        </View>
+        <TouchableOpacity 
+          style={styles.avatar} 
+          onPress={() => navigation.navigate('Profile')}
+          activeOpacity={0.7}
+        >
+          {state.user?.displayName ? (
+            <Text style={{color: colors.primary, fontWeight: '700', fontSize: 16}}>
+              {state.user.displayName.charAt(0).toUpperCase()}
+            </Text>
+          ) : (
+            <Ionicons name="person" size={22} color={colors.primary} />
+          )}
+        </TouchableOpacity>
       </View>
 
       {/* Stats Row */}

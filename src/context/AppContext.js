@@ -1,8 +1,12 @@
-import React, { createContext, useContext, useReducer } from 'react';
+import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import { auth } from '../config/firebase';
+import { onAuthStateChanged } from 'firebase/auth';
 
 const AppContext = createContext();
 
 const initialState = {
+  user: null,
+  authInitialized: false,
   pdfs: [],
   currentPdf: null,
   flashcards: {},
@@ -13,6 +17,14 @@ const initialState = {
 
 function appReducer(state, action) {
   switch (action.type) {
+    case 'SET_USER':
+      return { 
+        ...state, 
+        user: action.payload, 
+        authInitialized: true,
+        // Reset data when user logs out
+        ...(action.payload === null ? { pdfs: [], flashcards: {}, quizzes: {}, chatMessages: {}, currentPdf: null } : {})
+      };
     case 'SET_LOADING':
       return { ...state, loading: action.payload };
     case 'SET_PDFS':
@@ -57,6 +69,13 @@ function appReducer(state, action) {
 
 export function AppProvider({ children }) {
   const [state, dispatch] = useReducer(appReducer, initialState);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      dispatch({ type: 'SET_USER', payload: user });
+    });
+    return unsubscribe;
+  }, []);
 
   return (
     <AppContext.Provider value={{ state, dispatch }}>

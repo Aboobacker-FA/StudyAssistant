@@ -6,6 +6,7 @@ const { v4: uuidv4 } = require('uuid');
 const { db } = require('../config/firebase');
 const path = require('path');
 const fs = require('fs');
+const { requireAuth } = require('../middleware/auth');
 
 // Configure multer for file uploads
 const uploadsDir = path.join(__dirname, '..', 'uploads');
@@ -34,7 +35,7 @@ const upload = multer({
 });
 
 // POST /api/pdf/upload — Upload and process a PDF
-router.post('/upload', upload.single('pdf'), async (req, res) => {
+router.post('/upload', requireAuth, upload.single('pdf'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No PDF file uploaded' });
@@ -47,6 +48,7 @@ router.post('/upload', upload.single('pdf'), async (req, res) => {
     const pdfId = uuidv4();
     const pdfDoc = {
       id: pdfId,
+      userId: req.user.uid,
       filename: req.file.originalname,
       filepath: req.file.filename,
       fileSize: req.file.size,
@@ -78,9 +80,9 @@ router.post('/upload', upload.single('pdf'), async (req, res) => {
 });
 
 // GET /api/pdf/list — Get all uploaded PDFs
-router.get('/list', async (req, res) => {
+router.get('/list', requireAuth, async (req, res) => {
   try {
-    const snapshot = await db.collection('pdfs').get();
+    const snapshot = await db.collection('pdfs').where('userId', '==', req.user.uid).get();
     const pdfs = snapshot.docs.map((doc) => {
       const data = doc.data();
       return {
@@ -102,10 +104,10 @@ router.get('/list', async (req, res) => {
 });
 
 // GET /api/pdf/:id — Get a single PDF's details
-router.get('/:id', async (req, res) => {
+router.get('/:id', requireAuth, async (req, res) => {
   try {
     const doc = await db.collection('pdfs').doc(req.params.id).get();
-    if (!doc.exists) {
+    if (!doc.exists || doc.data().userId !== req.user.uid) {
       return res.status(404).json({ error: 'PDF not found' });
     }
     const data = doc.data();
@@ -126,10 +128,10 @@ router.get('/:id', async (req, res) => {
 });
 
 // DELETE /api/pdf/:id — Delete a PDF
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireAuth, async (req, res) => {
   try {
     const doc = await db.collection('pdfs').doc(req.params.id).get();
-    if (!doc.exists) {
+    if (!doc.exists || doc.data().userId !== req.user.uid) {
       return res.status(404).json({ error: 'PDF not found' });
     }
 

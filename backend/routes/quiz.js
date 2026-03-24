@@ -3,9 +3,10 @@ const router = express.Router();
 const { db } = require('../config/firebase');
 const { generateQuiz } = require('../services/grok');
 const { v4: uuidv4 } = require('uuid');
+const { requireAuth } = require('../middleware/auth');
 
 // POST /api/quiz/generate — Generate a quiz from a PDF
-router.post('/generate', async (req, res) => {
+router.post('/generate', requireAuth, async (req, res) => {
   try {
     const { pdfId, count = 10 } = req.body;
 
@@ -14,8 +15,8 @@ router.post('/generate', async (req, res) => {
     }
 
     const pdfDoc = await db.collection('pdfs').doc(pdfId).get();
-    if (!pdfDoc.exists) {
-      return res.status(404).json({ error: 'PDF not found' });
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(404).json({ error: 'PDF not found or unauthorized' });
     }
 
     const pdfData = pdfDoc.data();
@@ -53,8 +54,14 @@ router.post('/generate', async (req, res) => {
 });
 
 // GET /api/quiz/:pdfId — Get all quizzes for a PDF
-router.get('/:pdfId', async (req, res) => {
+router.get('/:pdfId', requireAuth, async (req, res) => {
   try {
+    // Verify PDF ownership first
+    const pdfDoc = await db.collection('pdfs').doc(req.params.pdfId).get();
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
     const snapshot = await db
       .collection('quizzes')
       .where('pdfId', '==', req.params.pdfId)
@@ -70,7 +77,7 @@ router.get('/:pdfId', async (req, res) => {
 });
 
 // DELETE /api/quiz/:quizId — Delete a quiz
-router.delete('/:quizId', async (req, res) => {
+router.delete('/:quizId', requireAuth, async (req, res) => {
   try {
     const doc = await db.collection('quizzes').doc(req.params.quizId).get();
     if (!doc.exists) {
@@ -78,6 +85,13 @@ router.delete('/:quizId', async (req, res) => {
     }
 
     const data = doc.data();
+
+    // Verify PDF ownership
+    const pdfDoc = await db.collection('pdfs').doc(data.pdfId).get();
+    if (!pdfDoc.exists || pdfDoc.data().userId !== req.user.uid) {
+      return res.status(403).json({ error: 'Unauthorized' });
+    }
+
     await db.collection('quizzes').doc(req.params.quizId).delete();
 
     // Update PDF quiz count
